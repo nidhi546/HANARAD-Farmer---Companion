@@ -66,7 +66,16 @@ export default function FarmResultScreen({ navigation, route }) {
     coords           = [],
     warningDetected  = false,
     warningTypes     = [],
+    // "Draw My Farm" metadata (undefined for plain manual / GPS-walk farms)
+    geometry         = null,
+    detectionSource  = null,
+    isDemo           = false,
+    gpsLocation      = null,
   } = route?.params ?? {};
+  const boundaryMeta = {
+    ...(geometry ? { geometry } : {}),
+    ...(detectionSource ? { detectionSource, isDemo, gpsLocation } : {}),
+  };
 
   const area = formatArea(areaSqm);
 
@@ -133,6 +142,7 @@ export default function FarmResultScreen({ navigation, route }) {
         coords,
         warningDetected,
         warningTypes,
+        ...boundaryMeta,
         savedAt:        new Date().toISOString(),
         area:           { ...area, perimeterM: perimeterM.toFixed(0) },
       };
@@ -168,6 +178,7 @@ export default function FarmResultScreen({ navigation, route }) {
                   coords,
                   warningDetected,
                   warningTypes,
+                  ...boundaryMeta,
                   savedAt:        new Date().toISOString(),
                   area:           { ...area, perimeterM: perimeterM.toFixed(0) },
                 };
@@ -210,61 +221,7 @@ export default function FarmResultScreen({ navigation, route }) {
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
 
-        {/* ── Warning banner ── */}
-        {warningDetected && (
-          <View style={styles.warningBanner}>
-            <Text style={styles.warningIcon}>⚠️</Text>
-            <View style={styles.warningText}>
-              <Text style={styles.warningTitle}>Non-Agricultural Area Detected</Text>
-              <Text style={styles.warningBody}>
-                This area appears to contain{' '}
-                <Text style={styles.warningBold}>
-                  {warningTypes.length
-                    ? warningTypes.join(', ')
-                    : 'non-agricultural structures'}
-                </Text>
-                . Verify this is your farmland before saving.
-              </Text>
-            </View>
-          </View>
-        )}
-
-        {/* ── Hero area display ── */}
-        <View style={[styles.heroCard, { backgroundColor: '#ECFDF5', borderColor: '#A7F3D0' }]}>
-          <Text style={styles.heroEmoji}>🌾</Text>
-          <Text style={styles.heroAcres}>{area.acres}</Text>
-          <Text style={styles.heroUnit}>ACRES</Text>
-          <Text style={[styles.heroBigha, { color: '#059669' }]}>{area.bigha} Bigha · {area.vigha} Vigha</Text>
-        </View>
-
-        {/* ── All units grid ── */}
-        <Text style={[styles.sectionTitle, { color: theme.text }]}>All Measurements</Text>
-        <View style={styles.unitGrid}>
-          <UnitCard label="Square Feet"   value={Number(area.sqFt).toLocaleString()}    unit="sq ft"    highlight theme={theme} />
-          <UnitCard label="Square Metres" value={Number(area.sqm).toLocaleString()}      unit="m²"       theme={theme} />
-          <UnitCard label="Acres"         value={area.acres}                             unit="acres"    highlight theme={theme} />
-          <UnitCard label="Hectares"      value={area.hectares}                          unit="ha"       theme={theme} />
-          <UnitCard label="Bigha"         value={area.bigha}                             unit="bigha"    highlight theme={theme} />
-          <UnitCard label="Vigha"         value={area.vigha}                             unit="vigha"    theme={theme} />
-        </View>
-
-        {/* ── Perimeter ── */}
-        <View style={[styles.perimCard, { backgroundColor: theme.card, borderColor: theme.border }]}>
-          <Text style={[styles.perimTitle, { color: theme.text }]}>📏 Perimeter</Text>
-          <View style={styles.perimRow}>
-            <View style={styles.perimItem}>
-              <Text style={[styles.perimVal, { color: theme.primary }]}>{perimeterM.toFixed(0)}</Text>
-              <Text style={[styles.perimUnit, { color: theme.subtext }]}>metres</Text>
-            </View>
-            <View style={[styles.perimDivider, { backgroundColor: theme.border }]} />
-            <View style={styles.perimItem}>
-              <Text style={[styles.perimVal, { color: theme.primary }]}>{(perimeterM * 3.281).toFixed(0)}</Text>
-              <Text style={[styles.perimUnit, { color: theme.subtext }]}>feet</Text>
-            </View>
-          </View>
-        </View>
-
-        {/* ── Save form ── */}
+        {/* ── Save form (shown first so the farmer sees what to do) ── */}
         <View style={[styles.saveCard, { backgroundColor: theme.card, borderColor: theme.border }]}>
           <Text style={[styles.saveTitle, { color: theme.text }]}>💾 Save This Farm</Text>
 
@@ -321,6 +278,60 @@ export default function FarmResultScreen({ navigation, route }) {
           >
             <Text style={styles.saveBtnText}>{saving ? '⏳ Saving…' : '✅ Save Farm'}</Text>
           </TouchableOpacity>
+        </View>
+
+        {/* ── Warning banner ── */}
+        {warningDetected && (
+          <View style={styles.warningBanner}>
+            <Text style={styles.warningIcon}>⚠️</Text>
+            <View style={styles.warningText}>
+              <Text style={styles.warningTitle}>Non-Agricultural Area Detected</Text>
+              <Text style={styles.warningBody}>
+                This area appears to contain{' '}
+                <Text style={styles.warningBold}>
+                  {warningTypes.length
+                    ? warningTypes.join(', ')
+                    : 'non-agricultural structures'}
+                </Text>
+                . Verify this is your farmland before saving.
+              </Text>
+            </View>
+          </View>
+        )}
+
+        {/* ── Hero area display ── */}
+        <View style={[styles.heroCard, { backgroundColor: '#ECFDF5', borderColor: '#A7F3D0' }]}>
+          <Text style={styles.heroEmoji}>🌾</Text>
+          <Text style={styles.heroAcres}>{area.acres}</Text>
+          <Text style={styles.heroUnit}>ACRES</Text>
+          <Text style={[styles.heroBigha, { color: '#059669' }]}>{area.bigha} Bigha · {area.vigha} Vigha</Text>
+        </View>
+
+        {/* ── All units grid ── */}
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>Farm Information · All Measurements</Text>
+        <View style={styles.unitGrid}>
+          <UnitCard label="Square Feet"   value={Number(area.sqFt).toLocaleString()}    unit="sq ft"    highlight theme={theme} />
+          <UnitCard label="Square Metres" value={Number(area.sqm).toLocaleString()}      unit="m²"       theme={theme} />
+          <UnitCard label="Acres"         value={area.acres}                             unit="acres"    highlight theme={theme} />
+          <UnitCard label="Hectares"      value={area.hectares}                          unit="ha"       theme={theme} />
+          <UnitCard label="Bigha"         value={area.bigha}                             unit="bigha"    highlight theme={theme} />
+          <UnitCard label="Vigha"         value={area.vigha}                             unit="vigha"    theme={theme} />
+        </View>
+
+        {/* ── Perimeter ── */}
+        <View style={[styles.perimCard, { backgroundColor: theme.card, borderColor: theme.border }]}>
+          <Text style={[styles.perimTitle, { color: theme.text }]}>📏 Perimeter</Text>
+          <View style={styles.perimRow}>
+            <View style={styles.perimItem}>
+              <Text style={[styles.perimVal, { color: theme.primary }]}>{perimeterM.toFixed(0)}</Text>
+              <Text style={[styles.perimUnit, { color: theme.subtext }]}>metres</Text>
+            </View>
+            <View style={[styles.perimDivider, { backgroundColor: theme.border }]} />
+            <View style={styles.perimItem}>
+              <Text style={[styles.perimVal, { color: theme.primary }]}>{(perimeterM * 3.281).toFixed(0)}</Text>
+              <Text style={[styles.perimUnit, { color: theme.subtext }]}>feet</Text>
+            </View>
+          </View>
         </View>
 
         {/* ── Action links ── */}
