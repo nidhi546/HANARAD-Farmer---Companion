@@ -39,6 +39,15 @@ import useFarmValidation, { VS }           from '../hooks/useFarmValidation';
 import FarmBoundaryWarning                 from '../components/FarmBoundaryWarning';
 import ValidationStatusBar                 from '../components/ValidationStatusBar';
 import InvalidAreaOverlay                  from '../components/InvalidAreaOverlay';
+import FarmAreaSummary                     from '../components/FarmAreaSummary';
+import useFarmBoundary                     from '../hooks/useFarmBoundary';
+import {
+  BOUNDARY_SOURCE, DEMO_BOUNDARY_OPTIONS, getDemoBoundary,
+} from '../services/farmBoundaryService';
+import {
+  computeFarmMetrics, validateFarmPolygon, coordsToPolygonGeometry,
+  insertVertexOnNearestEdge,
+} from '../utils/farmGeometryUtils';
 
 const PROVIDER   = Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined;
 const AUTO_CLOSE = 15;   // metres — snap-close threshold
@@ -108,6 +117,13 @@ export default function ManualDrawScreen({ navigation, route }) {
   const [mapReady,   setMapReady]   = useState(false);
   const [mapType,    setMapType]    = useState('satellite');
   const [gpsLoading, setGpsLoading] = useState(false);
+
+  // ── "Draw My Farm" auto-detection ─────────────────────────────────────────
+  // detected = { source, isDemo, label, original: coords[], gps: {latitude, longitude} } | null
+  const [detected,    setDetected]    = useState(null);
+  const [selectedIdx, setSelectedIdx] = useState(null);
+  const editHistory = useRef([]);               // previous `points` snapshots (detected boundaries only)
+  const { busy: detecting, progress: detectProgress, run: runDetection } = useFarmBoundary();
 
   // ── Farm boundary validation ──────────────────────────────────────────────
   const {
@@ -182,6 +198,17 @@ export default function ManualDrawScreen({ navigation, route }) {
     if (mode !== 'marking') return;
     const coord = e?.nativeEvent?.coordinate;
     if (!coord) return;
+
+    // Detected boundary: a vertex is selected → tap moves it; otherwise tap adds a corner on the nearest edge
+    if (detected && points.length >= 3) {
+      if (selectedIdx !== null) {
+        commitEdit(points.map((p, i) => (i === selectedIdx ? coord : p)));
+        setSelectedIdx(null);
+      } else {
+        commitEdit(insertVertexOnNearestEdge(points, coord));
+      }
+      return;
+    }
 
     // Auto-close when tapping within AUTO_CLOSE m of first corner
     if (points.length >= 3 && haversine(points[0], coord) < AUTO_CLOSE) {
@@ -288,12 +315,97 @@ export default function ManualDrawScreen({ navigation, route }) {
 
   // ── Drag end — update a corner position ──────────────────────────────────
   function updatePoint(idx, coord) {
+    if (detected) { commitEdit(points.map((p, i) => i === idx ? coord : p)); return; }
     setPoints(prev => prev.map((p, i) => i === idx ? coord : p));
+  }
+
+  // Apply an edit to a detected boundary while remembering the previous shape for undo.
+  function commitEdit(next) {
+    editHistory.current.push(points);
+    setPoints(next);
+  }
+
+  function deleteSelectedVertex() {
+    if (selectedIdx === null) return;
+    if (points.length <= 3) {
+      Alert.alert('Cannot Remove', 'A boundary needs at least 3 corners.');
+      return;
+    }
+    commitEdit(points.filter((_, i) => i !== selectedIdx));
+    setSelectedIdx(null);
+  }
+
+  function resetToDetected() {
+    if (!detected) return;
+    editHistory.current = [];
+    setSelectedIdx(null);
+    setPoints(detected.original);
+    setTimeout(() => fitMap(detected.original), 200);
+  }
+
+  // ── Draw My Farm ──────────────────────────────────────────────────────────
+  async function handleDrawMyFarm(opts = {}) {
+    setTapLandInfo(null);
+    const res = await runDetection({
+      useFallback:      opts.useFallback,
+      fallbackLocation: userLocation,
+    });
+    if (!res.ok) {
+      if (res.error === 'cancelled') return;
+      Alert.alert(
+        'Location Problem',
+        `${res.message}\n\nUse your last saved location (${userLocation?.latitude.toFixed(4)}, ${userLocation?.longitude.toFixed(4)}) to try the feature?`,
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Use Saved Location', onPress: () => handleDrawMyFarm({ useFallback: true }) },
+        ],
+      );
+      return;
+    }
+    const gps = { latitude: res.position.latitude, longitude: res.position.longitude };
+    const { detection } = res;
+
+    if (detection.status === 'found') {
+      applyDetectedBoundary(detection, gps);
+      return;
+    }
+
+    // Nothing mapped here → let the farmer choose a clearly labelled demo shape or draw manually
+    Alert.alert(
+      'No Farm Boundary Found',
+      `${detection.message}\n\nChoose a DEMO shape to practise with (it is NOT your real land), or choose Draw Manually and tap your farm corners on the map.`,
+      [
+        ...DEMO_BOUNDARY_OPTIONS.slice(0, 2).map(o => ({
+          text: o.name,
+          onPress: () => applyDetectedBoundary(getDemoBoundary(gps.latitude, gps.longitude, o.id), gps),
+        })),
+        { text: 'Draw Manually', style: 'cancel' },
+      ],
+    );
+  }
+
+  function applyDetectedBoundary(detection, gps) {
+    editHistory.current = [];
+    setSelectedIdx(null);
+    setDetected({
+      source: detection.source, isDemo: detection.isDemo, label: detection.label,
+      original: detection.coords, gps,
+    });
+    setPoints(detection.coords);
+    setMode('done');
+    setTimeout(() => fitMap(detection.coords), 300);
+    validateNow(detection.coords);
   }
 
   // ── Undo / Reset ──────────────────────────────────────────────────────────
   function undoLast() {
     if (mode === 'done') { setMode('marking'); return; }
+    if (detected) {
+      const prev = editHistory.current.pop();
+      if (prev) setPoints(prev);
+      setSelectedIdx(null);
+      return;
+    }
     setPoints(prev => prev.slice(0, -1));
   }
 
@@ -301,7 +413,10 @@ export default function ManualDrawScreen({ navigation, route }) {
     Alert.alert('Clear All Corners?', 'Remove all markers and start over.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Clear All', style: 'destructive',
-        onPress: () => { setPoints([]); setMode('marking'); setTapLandInfo(null); resetValidation(); } },
+        onPress: () => {
+          setPoints([]); setMode('marking'); setTapLandInfo(null); resetValidation();
+          setDetected(null); setSelectedIdx(null); editHistory.current = [];
+        } },
     ]);
   }
 
@@ -320,7 +435,17 @@ export default function ManualDrawScreen({ navigation, route }) {
 
   // ── Save → FarmResultScreen ───────────────────────────────────────────────
   function goToSave() {
+    const check = validateFarmPolygon(points);
+    if (!check.valid) {
+      Alert.alert('Boundary Problem', check.reason);
+      return;
+    }
+    const edited = detected ? points !== detected.original : false;
     navigation.navigate('FarmResult', {
+      geometry:        coordsToPolygonGeometry(points),
+      detectionSource: detected ? (edited && detected.source !== BOUNDARY_SOURCE.DEMO ? BOUNDARY_SOURCE.MANUAL : detected.source) : BOUNDARY_SOURCE.MANUAL,
+      isDemo:          detected?.isDemo ?? false,
+      gpsLocation:     detected?.gps ?? null,
       areaSqm:         calcAreaSqm(points),
       perimeterM:      calcPerimeterM(points),
       method:          'manual',
@@ -332,8 +457,9 @@ export default function ManualDrawScreen({ navigation, route }) {
 
   // ── Derived values ────────────────────────────────────────────────────────
   const closed = points.length >= 3;
-  const sqm    = closed ? calcAreaSqm(points)    : 0;
-  const perimM = closed ? calcPerimeterM(points) : 0;
+  const farmMetrics = closed && detected ? computeFarmMetrics(points) : null;   // Turf geodesic
+  const sqm    = farmMetrics ? farmMetrics.sqm        : closed ? calcAreaSqm(points)    : 0;
+  const perimM = farmMetrics ? farmMetrics.perimeterM : closed ? calcPerimeterM(points) : 0;
   const units  = closed ? toAllUnits(sqm)        : null;
 
   // ── Render ────────────────────────────────────────────────────────────────
@@ -397,9 +523,14 @@ export default function ManualDrawScreen({ navigation, route }) {
             coordinate={pt}
             draggable
             onDragEnd={e => updatePoint(i, e.nativeEvent.coordinate)}
+            onPress={detected && mode === 'marking' ? () => setSelectedIdx(selectedIdx === i ? null : i) : undefined}
             anchor={{ x: 0.5, y: 0.5 }}
           >
-            <View style={[styles.markerDot, { backgroundColor: i === 0 ? '#DC2626' : '#059669' }]}>
+            <View style={[
+              styles.markerDot,
+              { backgroundColor: i === 0 ? '#DC2626' : '#059669' },
+              selectedIdx === i && styles.markerSelected,
+            ]}>
               <Text style={styles.markerNum}>{i + 1}</Text>
             </View>
           </Marker>
@@ -454,6 +585,14 @@ export default function ManualDrawScreen({ navigation, route }) {
           <Text style={styles.detectHintTxt}>
             🔍 Long-press anywhere to identify land type
           </Text>
+        </View>
+      )}
+
+      {/* ── Draw My Farm progress ── */}
+      {detecting && (
+        <View style={styles.progressBar} pointerEvents="none">
+          <ActivityIndicator size="small" color="#fff" />
+          <Text style={styles.progressTxt}>{detectProgress || 'Working…'}</Text>
         </View>
       )}
 
@@ -543,6 +682,16 @@ export default function ManualDrawScreen({ navigation, route }) {
       {mode === 'done' && units && (
         <View style={[styles.donePanel, { paddingBottom: insets.bottom + 14 }]}>
 
+          {detected && farmMetrics ? (
+            <>
+              <FarmAreaSummary metrics={farmMetrics} source={detected.source} edited={points !== detected.original} />
+              <Text style={styles.editHint}>
+                {detected.isDemo ? '⚠️ Demo shape — edit corners to match your real farm. ' : ''}
+                {units.bigha} bigha · {Number(units.sqFt).toLocaleString()} sq ft
+              </Text>
+            </>
+          ) : (
+          <>
           {/* Primary units */}
           <View style={styles.bigRow}>
             <View style={styles.bigUnit}>
@@ -576,6 +725,8 @@ export default function ManualDrawScreen({ navigation, route }) {
               <Text style={styles.smallLbl}>Perimeter (m)</Text>
             </View>
           </View>
+          </>
+          )}
 
           {/* Actions */}
           <View style={styles.actionRow}>
@@ -604,6 +755,51 @@ export default function ManualDrawScreen({ navigation, route }) {
         <View style={[styles.toolbar, { paddingBottom: insets.bottom + 10 }]}>
 
           <ValidationStatusBar status={validationStatus} language={lang} />
+
+          {/* Draw My Farm — auto-detect boundary from GPS */}
+          {!detected && points.length === 0 && (
+            <TouchableOpacity
+              style={[styles.drawFarmBtn, { opacity: detecting ? 0.6 : 1 }]}
+              onPress={() => handleDrawMyFarm()}
+              disabled={detecting}
+              activeOpacity={0.85}
+            >
+              {detecting
+                ? <ActivityIndicator size="small" color="#fff" />
+                : <Text style={styles.drawFarmTxt}>🌾 Draw My Farm</Text>}
+              {detecting && <Text style={styles.drawFarmTxt}>Detecting…</Text>}
+            </TouchableOpacity>
+          )}
+          {!detected && points.length === 0 && (
+            <Text style={styles.editHint}>
+              Option 1: press Draw My Farm to get a starting shape · Option 2: tap each farm corner on the map
+            </Text>
+          )}
+
+          {detected && (
+            <View style={styles.toolRow}>
+              <TouchableOpacity
+                style={[styles.toolBtn, styles.btnRed, { opacity: selectedIdx === null ? 0.35 : 1 }]}
+                onPress={deleteSelectedVertex}
+                disabled={selectedIdx === null}
+                activeOpacity={0.75}
+              >
+                <Text style={styles.toolIcon}>➖</Text>
+                <Text style={[styles.toolLbl, { color: '#B91C1C' }]}>Remove corner</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.toolBtn, styles.btnBlue]} onPress={resetToDetected} activeOpacity={0.75}>
+                <Text style={styles.toolIcon}>♻️</Text>
+                <Text style={[styles.toolLbl, { color: '#0369A1' }]}>Reset to detected</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+          {detected && (
+            <Text style={styles.editHint}>
+              {selectedIdx !== null
+                ? `Corner ${selectedIdx + 1} selected — tap map to move it, or drag it`
+                : 'Drag a corner · tap a corner to select · tap the map to add a corner'}
+            </Text>
+          )}
 
       {/* Row 1: Undo · Reset · Mark Here · Map Type */}
           <View style={styles.toolRow}>
@@ -733,6 +929,14 @@ const styles = StyleSheet.create({
     borderWidth: 2.5, borderColor: '#fff',
   },
   markerNum: { fontSize: 12, fontWeight: '900', color: '#fff' },
+  markerSelected: { backgroundColor: '#F59E0B', borderColor: '#111827', transform: [{ scale: 1.25 }] },
+
+  // ── Draw My Farm ───────────────────────────────────────────────────────────
+  drawFarmBtn: { borderRadius: 14, paddingVertical: 14, backgroundColor: '#065F46', alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 8 },
+  drawFarmTxt: { fontSize: 15, fontWeight: '900', color: '#fff' },
+  editHint:    { fontSize: 12, fontWeight: '700', color: '#92400E', textAlign: 'center' },
+  progressBar: { position: 'absolute', alignSelf: 'center', top: 110, backgroundColor: 'rgba(0,0,0,0.78)', borderRadius: 20, paddingHorizontal: 18, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  progressTxt: { color: '#fff', fontWeight: '800', fontSize: 13 },
 
   // ── Right floating buttons ─────────────────────────────────────────────────
   floatCol: {

@@ -262,8 +262,15 @@ export default function SavedFarmsScreen({ navigation }) {
         const apiFarms   = await getUserFarmsApi(user.id);
         // API already filters farmStatus != 'deleted' via the GET_DATA filter
         const normalised = apiFarms.map(normaliseApiFarm);
-        setFarms(normalised);
-        await Storage.set(KEYS.SAVED_FARMS, normalised);
+        // Keep farms that were saved only on this device (offline fallback, id 'local_…')
+        // so a successful API load doesn't silently wipe them.
+        const cachedAll  = (await Storage.get(KEYS.SAVED_FARMS)) ?? [];
+        const localOnly  = cachedAll.filter(
+          f => String(f.id).startsWith('local_') && f.farmStatus !== 'deleted',
+        );
+        const merged     = [...localOnly, ...normalised];
+        setFarms(merged);
+        await Storage.set(KEYS.SAVED_FARMS, merged);
         return;
       }
     } catch (err) {

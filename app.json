@@ -50,7 +50,6 @@
       ],
       "edgeToEdgeEnabled": true,
       "package": "com.hanapaltform.farmerapp",
-      "googleServicesFile": "./android/app/google-services.json",
       "config": {
         "googleMaps": {
           "apiKey": "AIzaSyD8dRJ48Q0ij-ggn74ybov5xQ9gErzM2HY"
