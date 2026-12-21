@@ -108,7 +108,7 @@ body { animation: page-in .5s var(--ease) both; }
 
 /* ── Hero ── */
 .hero { position: relative; overflow: hidden; color: var(--text); padding: calc(var(--nav-h) + 56px) 0 120px; background: linear-gradient(135deg, #F1F8E9 0%, #E8F5E9 40%, #FFF8E1 100%); }
-.hero-bg .orb { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .5; animation: drift 14s ease-in-out infinite alternate; }
+.hero-bg .orb { position: absolute; border-radius: 50%; filter: blur(60px); will-change: transform; opacity: .5; animation: drift 14s ease-in-out infinite alternate; }
 .orb-1 { width: 340px; height: 340px; background: rgba(249, 168, 37, .35); top: -80px; right: 8%; }
 .orb-2 { width: 300px; height: 300px; background: rgba(76, 175, 80, .3); bottom: 0; left: -80px; animation-delay: -6s; }
 @keyframes drift { to { transform: translate(40px, 30px) scale(1.12); } }
@@ -138,7 +138,7 @@ body { animation: page-in .5s var(--ease) both; }
 .ph-wx-top { display: flex; justify-content: space-between; align-items: center; }
 .ph-temp { font-size: 34px; font-weight: 900; line-height: 1.1; color: var(--text); min-height: 38px; }
 .ph-desc { font-size: 11.5px; color: var(--subtext); }
-.ph-wx-icon { font-size: 40px; animation: bob 3s ease-in-out infinite; }
+.ph-wx-icon { font-size: 40px; transition: transform .3s; }
 @keyframes bob { 50% { transform: translateY(-4px) rotate(4deg); } }
 .ph-stats { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 11px; color: var(--subtext); }
 .ph-stats b { color: var(--text); }
@@ -212,7 +212,7 @@ textarea { resize: vertical; min-height: 120px; }
 .wx-loading { color: var(--subtext); font-weight: 600; padding: 24px 0; text-align: center; }
 .wx-current { display: grid; grid-template-columns: 1fr auto; gap: 18px 28px; align-items: center; padding: 22px; border-radius: var(--r-xl); color: #fff; background: linear-gradient(135deg, var(--brand-800), var(--secondary)); }
 .wx-place { font-weight: 700; opacity: .9; } .wx-temp { font-size: 62px; font-weight: 900; line-height: 1.05; letter-spacing: -2px; } .wx-desc { opacity: .9; font-weight: 600; }
-.wx-icon { font-size: 74px; animation: bob 3s ease-in-out infinite; }
+.wx-icon { font-size: 74px; transition: transform .3s; }
 .wx-metrics { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
 .wx-metrics div { background: rgba(255, 255, 255, .16); border-radius: var(--r-md); padding: 10px 12px; }
 .wx-metrics dt { font-size: 11px; opacity: .8; font-weight: 600; } .wx-metrics dd { font-size: 17px; font-weight: 800; }
@@ -393,6 +393,9 @@ a.store-btn:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 14px 
   .nav-links .nav-cta { margin: 10px 0 0; text-align: center; }
 }
 @media (max-width: 900px) {
+  /* Large animated blurs are costly on phones: keep the glow, drop the motion. */
+  .hero-bg .orb { animation: none; filter: blur(36px); will-change: auto; }
+  .phone { animation: none; }
   .section { padding: 72px 0; }
   .hero { padding-bottom: 100px; }
   .hero-container { grid-template-columns: 1fr; gap: 56px; text-align: center; }
