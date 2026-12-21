@@ -1,162 +1,187 @@
-/* ── HANARAD Farmer-Companion — Landing Page JS ── */
-
+/* ─────────────────────────────────────────────────────────────────────────────
+   HANARAD Farmer-Companion — core UI (theme, nav, animations, shared helpers)
+   Feature scripts: js/weather.js · js/tools.js · js/sections.js · js/legal.js
+   ───────────────────────────────────────────────────────────────────────────── */
 (function () {
   'use strict';
 
-  // ── Navbar scroll effect ──────────────────────────────────────────────────
-  const navbar = document.getElementById('navbar');
-  if (navbar) {
-    window.addEventListener('scroll', function () {
-      navbar.classList.toggle('scrolled', window.scrollY > 20);
-    }, { passive: true });
+  var root = document.documentElement;
+  var DATA = window.HANARAD_DATA || null;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+
+  // ── Shared helpers exposed to the feature scripts ─────────────────────────
+  var H = window.HANARAD = {
+    data: DATA,
+    $: $, $$: $$,
+    reduceMotion: reduceMotion,
+    esc: function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); },
+    store: {
+      get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+      set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
+    }
+  };
+
+  // ── Toast ─────────────────────────────────────────────────────────────────
+  var toastEl = $('#toast'), toastTimer;
+  H.toast = function (msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 3200);
+  };
+
+  // ── Theme (light / dark) — same palettes as the app's THEME / DARK_THEME ──
+  var themeBtn = $('#theme-toggle');
+  function currentTheme() {
+    return root.dataset.theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  }
+  function syncThemeBtn() { if (themeBtn) themeBtn.setAttribute('aria-pressed', String(currentTheme() === 'dark')); }
+  if (themeBtn) {
+    syncThemeBtn();
+    themeBtn.addEventListener('click', function () {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      H.store.set('hanarad-theme', next);
+      syncThemeBtn();
+    });
   }
 
-  // ── Mobile hamburger menu ─────────────────────────────────────────────────
-  const hamburger = document.getElementById('nav-hamburger');
-  const navLinks  = document.getElementById('nav-links');
+  // ── Navbar: scrolled state, progress bar, back-to-top, active link ────────
+  var navbar = $('#navbar'), progress = $('#scroll-progress'), toTop = $('#to-top');
+  var navLinks = $('#nav-links'), burger = $('#nav-hamburger');
+  var sections = $$('main section[id]');
+  var anchors = $$('.nav-links a[href^="#"]');
+  var ticking = false;
 
-  if (hamburger && navLinks) {
-    hamburger.addEventListener('click', function () {
-      const isOpen = navLinks.classList.toggle('open');
-      hamburger.setAttribute('aria-expanded', String(isOpen));
-    });
-
-    // Close menu when a nav link is clicked
-    navLinks.querySelectorAll('a').forEach(function (link) {
-      link.addEventListener('click', function () {
-        navLinks.classList.remove('open');
-        hamburger.setAttribute('aria-expanded', 'false');
-      });
-    });
-
-    // Close menu when clicking outside
-    document.addEventListener('click', function (e) {
-      if (!navbar.contains(e.target)) {
-        navLinks.classList.remove('open');
-        hamburger.setAttribute('aria-expanded', 'false');
-      }
-    });
+  function onScroll() {
+    var y = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight;
+    if (navbar && !navbar.classList.contains('always')) navbar.classList.toggle('scrolled', y > 24 || !$('#home'));
+    if (progress) progress.style.transform = 'scaleX(' + (max > 0 ? Math.min(y / max, 1) : 0) + ')';
+    if (toTop) { toTop.hidden = false; toTop.classList.toggle('show', y > 700); }
+    var line = y + (navbar ? navbar.offsetHeight : 70) + 80, current = '';
+    sections.forEach(function (s) { if (s.offsetTop <= line) current = s.id; });
+    anchors.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + current); });
+    ticking = false;
   }
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+  if (toTop) toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); });
 
-  // ── Smooth scroll for anchor links ───────────────────────────────────────
-  document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
-    anchor.addEventListener('click', function (e) {
-      const target = document.querySelector(this.getAttribute('href'));
-      if (target) {
-        e.preventDefault();
-        const navH = navbar ? navbar.offsetHeight : 0;
-        const top  = target.getBoundingClientRect().top + window.pageYOffset - navH - 10;
-        window.scrollTo({ top: top, behavior: 'smooth' });
-      }
+  // ── Mobile menu ───────────────────────────────────────────────────────────
+  function setMenu(open) {
+    if (!navLinks || !burger) return;
+    navLinks.classList.toggle('open', open);
+    burger.setAttribute('aria-expanded', String(open));
+  }
+  if (burger && navLinks) {
+    burger.addEventListener('click', function (e) { e.stopPropagation(); setMenu(!navLinks.classList.contains('open')); });
+    navLinks.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+  }
+  // Anchor navigation: content above a target can still grow while the smooth scroll runs
+  // (async weather data), so re-align once the scroll has settled.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    var id = a && a.getAttribute('href'); if (!id || id.length < 2) return;
+    var target = document.querySelector(id); if (!target) return;
+    [900, 1800].forEach(function (ms) {
+      setTimeout(function () {
+        var off = target.getBoundingClientRect().top - (navbar ? navbar.offsetHeight : 70);
+        if (Math.abs(off) > 12) window.scrollBy({ top: off, behavior: 'auto' });
+      }, ms);
     });
   });
+  if (burger && navLinks) {
+    document.addEventListener('click', function (e) { if (!navbar.contains(e.target)) setMenu(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setMenu(false); burger.focus(); } });
+    window.addEventListener('resize', function () { if (window.innerWidth > 1080) setMenu(false); });
+  }
 
-  // ── Intersection Observer — fade-in animations ────────────────────────────
-  const fadeEls = document.querySelectorAll(
-    '.about-card, .feature-card, .lang-card, .testimonial-card, .contact-card, .screenshot-item'
-  );
+  // ── Reveal on scroll (staggered) ──────────────────────────────────────────
+  var revealObs = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) { en.target.classList.add('in'); revealObs.unobserve(en.target); }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }) : null;
 
+  H.observe = function (el) {
+    if (!revealObs) { el.classList.add('in'); return; }
+    revealObs.observe(el);
+  };
+  // Give siblings inside a grid a small stagger so cards cascade in.
+  $$('.about-cards, .features-grid, .steps, .contact-grid').forEach(function (grid) {
+    $$('.reveal', grid).forEach(function (el, i) { el.style.setProperty('--d', (i % 6) * 70 + 'ms'); });
+  });
+  $$('.reveal').forEach(H.observe);
+
+  // ── Animated counters ─────────────────────────────────────────────────────
+  if (DATA) {
+    var live = { modules: DATA.modules.length, schemes: DATA.schemes.length };
+    $$('[data-from]').forEach(function (el) {
+      var n = live[el.dataset.from]; if (n) el.dataset.count = n;
+    });
+  }
+  function runCounter(el) {
+    var target = parseInt(el.dataset.count, 10); if (!target) return;
+    if (reduceMotion) { el.textContent = target; return; }
+    var t0 = null, dur = 1100;
+    el.textContent = '0';
+    requestAnimationFrame(function step(ts) {
+      if (t0 === null) t0 = ts;
+      var p = Math.min((ts - t0) / dur, 1);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step); else el.textContent = target;
+    });
+  }
   if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-
-    fadeEls.forEach(function (el, i) {
-      el.classList.add('fade-in');
-      el.style.transitionDelay = (i % 4) * 80 + 'ms';
-      observer.observe(el);
-    });
-  } else {
-    // Fallback for older browsers
-    fadeEls.forEach(function (el) { el.classList.add('visible'); });
+    var cObs = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { runCounter(e.target); cObs.unobserve(e.target); } });
+    }, { threshold: 0.6 });
+    $$('[data-count]').forEach(function (el) { cObs.observe(el); });
   }
 
-  // ── Section headings fade in ──────────────────────────────────────────────
-  const headingEls = document.querySelectorAll('.section-title, .section-desc, .section-label');
-  if ('IntersectionObserver' in window) {
-    const headObs = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          headObs.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.2 });
-
-    headingEls.forEach(function (el) {
-      el.classList.add('fade-in');
-      headObs.observe(el);
-    });
-  }
-
-  // ── Active nav link highlighting based on scroll position ─────────────────
-  const sections = document.querySelectorAll('section[id]');
-  const navALinks = document.querySelectorAll('.nav-links a[href^="#"]');
-
-  function setActiveNavLink() {
-    const scrollPos = window.scrollY + (navbar ? navbar.offsetHeight + 20 : 80);
-
-    let current = '';
-    sections.forEach(function (section) {
-      if (section.offsetTop <= scrollPos) {
-        current = section.getAttribute('id');
-      }
-    });
-
-    navALinks.forEach(function (link) {
-      link.classList.remove('active');
-      if (link.getAttribute('href') === '#' + current) {
-        link.classList.add('active');
-      }
-    });
-  }
-
-  window.addEventListener('scroll', setActiveNavLink, { passive: true });
-  setActiveNavLink();
-
-  // ── Download button CTA tracking (console only — swap for analytics) ──────
-  document.querySelectorAll('.store-btn, .btn-primary').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      const label = btn.textContent.trim().slice(0, 40);
-      console.info('[HANARAD Analytics] CTA click:', label);
-      // If Firebase web SDK is added later:
-      // firebase.analytics().logEvent('cta_click', { label });
-    });
+  // ── Button ripple (micro-interaction) ─────────────────────────────────────
+  document.addEventListener('pointerdown', function (e) {
+    var btn = e.target.closest && e.target.closest('.btn');
+    if (!btn || reduceMotion) return;
+    var r = btn.getBoundingClientRect(), size = Math.max(r.width, r.height);
+    var s = document.createElement('span');
+    s.className = 'ripple';
+    s.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + (e.clientX - r.left - size / 2) + 'px;top:' + (e.clientY - r.top - size / 2) + 'px';
+    btn.appendChild(s);
+    setTimeout(function () { s.remove(); }, 650);
   });
 
-  // ── Testimonial auto-scroll (simple carousel on mobile) ──────────────────
-  const testGrid = document.querySelector('.testimonials-grid');
-  if (testGrid && window.innerWidth < 768) {
-    let isPaused = false;
-    testGrid.addEventListener('touchstart', function () { isPaused = true; }, { passive: true });
-    testGrid.addEventListener('touchend', function () {
-      setTimeout(function () { isPaused = false; }, 2000);
-    }, { passive: true });
+  // ── Shared content language (schemes, mandi, diseases, FAQ, legal) ────────
+  var LANGS = DATA ? DATA.languages : [];
+  var lang = H.store.get('hanarad-lang');
+  if (!LANGS.some(function (l) { return l.code === lang; })) lang = 'en';
+  var listeners = [];
+  H.lang = function () { return lang; };
+  H.onLang = function (fn) { listeners.push(fn); };
+  H.t = function (obj) { return (obj && (obj[lang] || obj.en)) || ''; };
+  H.setLang = function (code) {
+    if (code === lang || !LANGS.some(function (l) { return l.code === code; })) return;
+    lang = code; H.store.set('hanarad-lang', code);
+    renderLangSwitches();
+    listeners.forEach(function (fn) { fn(code); });
+  };
+  function renderLangSwitches() {
+    $$('[data-lang-switch]').forEach(function (box) {
+      box.innerHTML = LANGS.map(function (l) {
+        return '<button type="button" class="lang-pill' + (l.code === lang ? ' active' : '') + '" data-lang="' + l.code + '" aria-pressed="' + (l.code === lang) + '">' + H.esc(l.label) + '</button>';
+      }).join('');
+    });
   }
-
-  // ── Phone mockup animation — cycle through screens ───────────────────────
-  const miniCards = document.querySelectorAll('.screen-mini-card');
-  let activeCard = 0;
-  if (miniCards.length) {
-    setInterval(function () {
-      miniCards.forEach(function (c) { c.style.opacity = '0.6'; c.style.transform = 'scale(0.97)'; });
-      miniCards[activeCard].style.opacity = '1';
-      miniCards[activeCard].style.transform = 'scale(1)';
-      miniCards[activeCard].style.transition = 'all 0.4s ease';
-      activeCard = (activeCard + 1) % miniCards.length;
-    }, 1800);
-  }
+  document.addEventListener('click', function (e) {
+    var p = e.target.closest && e.target.closest('.lang-pill[data-lang]');
+    if (p && !p.closest('.legal-lang')) H.setLang(p.dataset.lang);
+  });
+  renderLangSwitches();
 
   // ── Console branding ──────────────────────────────────────────────────────
-  console.log(
-    '%c🌾 HANARAD Farmer-Companion %c\nSmart Farming, Better Harvest\nsupport@hanarad.app',
-    'font-size:16px;font-weight:900;color:#2E7D32;',
-    'font-size:12px;color:#555;'
-  );
-
+  if (window.console && console.info) console.info('HANARAD Farmer-Companion — Smart Farming, Better Harvest');
 })();

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>HANARAD walkthrough stage (recorded to assets/hanarad-walkthrough.mp4)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" />
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1280px;height:720px;overflow:hidden;background:#F1F8E9;font-family:Inter,system-ui,sans-serif;color:#1A1A1A}
+#stage{position:relative;width:1280px;height:720px;background:linear-gradient(135deg,#F1F8E9 0%,#E8F5E9 45%,#FFF8E1 100%);overflow:hidden}
+#stage::before,#stage::after{content:'';position:absolute;border-radius:50%;filter:blur(70px)}
+#stage::before{width:380px;height:380px;background:rgba(249,168,37,.28);top:-100px;right:260px}
+#stage::after{width:340px;height:340px;background:rgba(76,175,80,.25);bottom:-120px;left:-60px}
+
+/* ── Title & outro cards ── */
+.card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .6s;z-index:5;background:linear-gradient(135deg,#F1F8E9,#E8F5E9 45%,#FFF8E1)}
+.card.on{opacity:1}
+.card img{width:130px;height:130px;border-radius:30px;box-shadow:0 16px 40px rgba(0,0,0,.25);margin-bottom:26px;transform:scale(.7);transition:transform .8s cubic-bezier(.22,.8,.24,1)}
+.card.on img{transform:none}
+.card h1{font-size:54px;font-weight:900;letter-spacing:-1.5px;color:#1B5E20}
+.card h2{font-size:24px;font-weight:600;color:#555;margin-top:10px}
+.card .pill{margin-top:26px;background:#2E7D32;color:#fff;font-weight:800;font-size:20px;padding:14px 30px;border-radius:16px}
+
+/* ── Caption column ── */
+#caption{position:absolute;left:70px;top:0;bottom:0;width:560px;display:flex;flex-direction:column;justify-content:center}
+#chapter{font-size:14px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#2E7D32;background:#E8F5E9;border:1px solid #C8E6C9;align-self:flex-start;padding:7px 16px;border-radius:999px;margin-bottom:18px}
+#title{font-size:46px;font-weight:900;letter-spacing:-1.2px;line-height:1.08;margin-bottom:14px}
+#sub{font-size:20px;color:#555;line-height:1.55;margin-bottom:24px;max-width:500px}
+#points{list-style:none;display:grid;gap:12px}
+#points li{display:flex;gap:12px;align-items:flex-start;font-size:19px;font-weight:600;opacity:0;transform:translateX(-14px);transition:all .5s cubic-bezier(.22,.8,.24,1)}
+#points li.in{opacity:1;transform:none}
+#points li::before{content:'✓';flex:none;width:26px;height:26px;border-radius:50%;background:#2E7D32;color:#fff;font-size:14px;font-weight:900;display:grid;place-items:center;margin-top:1px}
+#caption .swap{transition:opacity .35s,transform .35s}
+#caption.out .swap{opacity:0;transform:translateY(10px)}
+
+/* ── Progress ── */
+#progress{position:absolute;left:70px;bottom:34px;width:560px;display:flex;gap:6px}
+#progress i{flex:1;height:5px;border-radius:3px;background:rgba(46,125,50,.18);overflow:hidden;position:relative}
+#progress i b{position:absolute;inset:0;background:#2E7D32;transform:scaleX(0);transform-origin:left}
+#foot{position:absolute;right:48px;bottom:16px;font-size:12px;color:#777}
+
+/* ── Phone ── */
+#phone{position:absolute;right:130px;top:34px;width:318px;height:652px;border-radius:46px;padding:11px;background:#0b0f1a;box-shadow:0 40px 80px rgba(0,0,0,.35),inset 0 0 0 2px #2a3042}
+#notch{position:absolute;top:19px;left:50%;transform:translateX(-50%);width:92px;height:24px;border-radius:14px;background:#0b0f1a;z-index:20}
+#screen{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;background:#F7F8FC}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity .5s;background:#F7F8FC}
+.scene.on{opacity:1}
+.hdr{background:linear-gradient(135deg,#4F46E5,#8B5CF6);color:#fff;padding:48px 18px 20px}
+.hdr small{font-size:12px;opacity:.85;display:block}
+.hdr h3{font-size:21px;font-weight:800}
+.body{padding:16px}
+.btn{display:block;text-align:center;background:#4F46E5;color:#fff;font-weight:800;font-size:15px;padding:14px;border-radius:14px;margin-top:14px;transition:transform .15s,box-shadow .15s}
+.btn.press{transform:scale(.95);box-shadow:0 0 0 8px rgba(79,70,229,.2)}
+.tap{position:absolute;width:46px;height:46px;border-radius:50%;background:rgba(79,70,229,.28);border:2px solid #4F46E5;z-index:30;opacity:0;transform:scale(.4);pointer-events:none}
+.tap.go{animation:tap .9s ease-out}
+@keyframes tap{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
+.pop{opacity:0;transform:translateY(12px);transition:all .5s cubic-bezier(.22,.8,.24,1)}
+.pop.in{opacity:1;transform:none}
+
+/* language */
+.lang{background:#fff;border:2px solid #E4E4E7;border-radius:16px;padding:14px 16px;margin-bottom:11px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:18px;transition:all .3s}
+.lang small{font-weight:600;color:#71717A;font-size:12px}
+.lang.sel{border-color:#4F46E5;background:#EEF2FF;box-shadow:0 0 0 4px rgba(79,70,229,.12)}
+/* login */
+.input{background:#F4F4F8;border:2px solid #E4E4E7;border-radius:14px;padding:14px;font-size:15px;min-height:50px;font-weight:600}
+.input.f{border-color:#4F46E5;background:#fff}
+.otp{display:flex;gap:8px;margin-top:16px}
+.otp span{flex:1;height:54px;border-radius:12px;background:#fff;border:2px solid #E4E4E7;display:grid;place-items:center;font-size:22px;font-weight:800}
+.otp span.f{border-color:#4F46E5;background:#EEF2FF}
+.ok{display:grid;place-items:center;height:100%;text-align:center}
+.ok .c{width:84px;height:84px;border-radius:50%;background:#10B981;color:#fff;font-size:44px;display:grid;place-items:center;margin:0 auto 14px;transform:scale(0);transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.ok.in .c{transform:scale(1)}
+/* home */
+.wx{background:#fff;border-radius:18px;padding:14px;margin:-26px 14px 0;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.wx b{font-size:34px;font-weight:900}
+.mods{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 14px}
+.mod{border-radius:14px;padding:11px;font-size:12px;font-weight:800;display:flex;flex-direction:column;gap:6px;transition:transform .2s,box-shadow .2s}
+.mod i{font-style:normal;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:16px}
+.mod.hl{transform:scale(1.06);box-shadow:0 0 0 3px #8B5CF6}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:60px;background:#fff;border-top:1px solid #E4E4E7;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;text-align:center;font-size:16px}
+.tabbar span{display:flex;flex-direction:column;opacity:.4}.tabbar span.on{opacity:1}.tabbar i{font-style:normal;font-size:9px;font-weight:700;color:#71717A}
+.tabbar .fab{opacity:1;transform:translateY(-14px);background:linear-gradient(135deg,#F59E0B,#EA580C);color:#fff;width:54px;height:54px;border-radius:50%;margin:0 auto;justify-content:center;box-shadow:0 6px 14px rgba(245,158,11,.5)}
+.tabbar .fab i{color:#FDE68A}
+/* forecast */
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.day{background:#fff;border-radius:14px;text-align:center;padding:10px 4px;font-size:12px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.day .e{font-size:24px}
+.alert{border-radius:14px;padding:12px 14px;font-size:13px;font-weight:700;margin-top:12px}
+.alert.d{background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA}.alert.w{background:#FFFBEB;color:#B45309;border:1px solid #FDE68A}
+.src{font-size:11px;color:#71717A;font-weight:600;margin-top:12px;text-align:center}
+/* crops */
+.crop{background:#fff;border-radius:16px;padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.crop .ic{font-size:30px}.crop b{font-size:16px}.crop small{display:block;color:#71717A;font-size:12px;font-weight:600}
+.badge{margin-left:auto;background:#ECFDF5;color:#047857;font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-top:8px}
+.months span{height:34px;border-radius:6px;background:#E4E4E7;display:grid;place-items:center;font-size:10px;font-weight:800;color:#71717A;transition:all .4s}
+.months span.g{background:#10B981;color:#fff}
+/* disease */
+.cam{position:relative;height:250px;border-radius:20px;background:linear-gradient(160deg,#14532D,#16A34A);overflow:hidden;display:grid;place-items:center;font-size:110px}
+.scan{position:absolute;left:0;right:0;height:4px;background:#A5B4FC;box-shadow:0 0 18px 6px rgba(129,140,248,.8);top:0}
+.scan.go{animation:scan 2s ease-in-out infinite alternate}
+@keyframes scan{to{top:246px}}
+.corner{position:absolute;width:30px;height:30px;border:4px solid #fff;opacity:.9}
+.corner.a{top:14px;left:14px;border-right:0;border-bottom:0;border-radius:8px 0 0 0}.corner.b{top:14px;right:14px;border-left:0;border-bottom:0;border-radius:0 8px 0 0}
+.corner.c{bottom:14px;left:14px;border-right:0;border-top:0;border-radius:0 0 0 8px}.corner.d{bottom:14px;right:14px;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.res{background:#fff;border-radius:18px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.sev{display:inline-block;background:#FEF2F2;color:#DC2626;font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px}
+.res ul{margin:8px 0 0 18px;font-size:12px;color:#52525B;line-height:1.55;font-weight:600}
+.med{display:inline-block;background:#EEF2FF;color:#4F46E5;font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;margin:6px 4px 0 0}
+/* mandi */
+.row{background:#fff;border-radius:14px;padding:11px 13px;margin-bottom:9px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.row .n{font-weight:800;font-size:14px;text-transform:capitalize}.row small{display:block;font-size:11px;color:#71717A;font-weight:600}
+.row .p{margin-left:auto;text-align:right;font-weight:900;font-size:16px}.up{color:#10B981;font-size:11px;font-weight:800}.dn{color:#EF4444;font-size:11px;font-weight:800}
+.chips{display:flex;gap:7px;margin-bottom:12px;overflow:hidden}.chips span{background:#fff;border:1.5px solid #E4E4E7;border-radius:99px;font-size:12px;font-weight:700;padding:6px 12px;white-space:nowrap}.chips .a{border-color:#4F46E5;background:#EEF2FF;color:#4F46E5}
+/* map */
+.map{position:relative;height:330px;border-radius:20px;background:linear-gradient(135deg,#C8E6C9,#DCEDC8 50%,#E6EE9C);overflow:hidden}
+.map::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.4) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.4) 1px,transparent 1px);background-size:34px 34px}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.poly{fill:rgba(79,70,229,.25);stroke:#4F46E5;stroke-width:3;stroke-dasharray:600;stroke-dashoffset:600;fill-opacity:0}
+.poly.go{animation:dr 3s ease forwards}
+@keyframes dr{to{stroke-dashoffset:0;fill-opacity:1}}
+.pt{fill:#fff;stroke:#4F46E5;stroke-width:3;opacity:0}
+.pt.go{animation:ptin .3s forwards}@keyframes ptin{to{opacity:1}}
+.area{background:#fff;border-radius:16px;padding:12px 14px;margin-top:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center}
+.area b{display:block;font-size:17px;font-weight:900;color:#4F46E5}.area small{font-size:10px;color:#71717A;font-weight:700}
+.seg{display:flex;gap:6px;margin-bottom:10px}.seg span{flex:1;text-align:center;font-size:12px;font-weight:800;padding:8px;border-radius:10px;background:#fff;border:1.5px solid #E4E4E7}.seg .a{background:#4F46E5;color:#fff;border-color:#4F46E5}
+/* tools */
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs span{flex:1;text-align:center;font-size:12px;font-weight:800;padding:9px 4px;border-radius:10px;background:#fff;border:1.5px solid #E4E4E7}.tabs .a{background:#EEF2FF;color:#4F46E5;border-color:#4F46E5}
+.fld{margin-bottom:10px}.fld small{font-size:11px;font-weight:800;display:block;margin-bottom:4px}.fld .input{min-height:42px;padding:10px 12px}
+.resbox{background:#EEF2FF;border-radius:16px;padding:6px 14px;margin-top:12px}
+.rr{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed rgba(79,70,229,.25);font-size:13px;font-weight:600}.rr:last-child{border:0}.rr b.big{font-size:20px;color:#4F46E5}
+/* schemes */
+.sch{background:#fff;border-radius:16px;padding:13px;margin-bottom:10px;border-top:4px solid var(--c);box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.sch b{font-size:15px}.sch p{font-size:12px;color:#71717A;font-weight:600;margin-top:3px}.sch .ben{font-size:12px;font-weight:800;color:var(--c);margin-top:6px}
+.call{display:flex;align-items:center;gap:10px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:16px;padding:12px;margin-top:10px}
+.call b{font-size:14px}.call small{display:block;font-size:11px;color:#047857;font-weight:700}.call .b{margin-left:auto;background:#10B981;color:#fff;font-weight:800;font-size:12px;padding:8px 12px;border-radius:10px}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <div class="card on" id="intro">
+    <img src="../../assets/logo-512.png" alt="" />
+    <h1>HANARAD Farmer-Companion</h1>
+    <h2>See how the app works — in about a minute</h2>
+  </div>
+
+  <div id="caption">
+    <div id="chapter" class="swap"></div>
+    <h2 id="title" class="swap"></h2>
+    <p id="sub" class="swap"></p>
+    <ul id="points"></ul>
+  </div>
+  <div id="progress"></div>
+  <div id="foot">Animated walkthrough of the app's screens · sample values shown for illustration</div>
+
+  <div id="phone"><div id="notch"></div><div id="screen">
+
+    <!-- 1 language -->
+    <section class="scene" data-s="lang"><div class="hdr"><small>Step 1</small><h3>Choose your language</h3></div><div class="body">
+      <div class="lang" data-k="gu">ગુજરાતી <small>Gujarati</small></div>
+      <div class="lang" data-k="hi">हिन्दी <small>Hindi</small></div>
+      <div class="lang" data-k="en">English <small>English</small></div>
+      <div class="lang" data-k="tl">Filipino <small>Filipino</small></div>
+      <div class="btn" data-btn>Continue</div></div><div class="tap"></div></section>
+
+    <!-- 2 login -->
+    <section class="scene" data-s="login"><div class="hdr"><small>Welcome back</small><h3>Sign in with email</h3></div><div class="body">
+      <small style="font-weight:800;font-size:12px">Email address</small><div class="input" data-type="farmer@example.com" style="margin-top:6px"></div>
+      <div class="btn" data-btn>Send OTP</div>
+      <div class="pop" data-otpwrap style="margin-top:18px"><small style="font-weight:800;font-size:12px">Enter the 6-digit code</small>
+        <div class="otp"><span></span><span></span><span></span><span></span><span></span><span></span></div></div></div>
+      <div class="ok pop" data-done style="position:absolute;inset:0;background:#F7F8FC"><div><div class="c">✓</div><b style="font-size:20px">Verified</b><div style="font-size:13px;color:#71717A;margin-top:4px;font-weight:600">Setting up your profile…</div></div></div>
+      <div class="tap"></div></section>
+
+    <!-- 3 home -->
+    <section class="scene" data-s="home"><div class="hdr" style="padding-bottom:40px"><small>Good Morning</small><h3>Farmer 🌾</h3></div>
+      <div class="wx pop"><div style="display:flex;justify-content:space-between;align-items:center"><div><b>32°C</b><div style="font-size:12px;color:#71717A;font-weight:600">Sunny and warm · Ahmedabad</div></div><span style="font-size:42px">☀️</span></div></div>
+      <div style="font-weight:800;font-size:14px;padding:14px 16px 8px">⚡ All Features</div>
+      <div class="mods" id="homeMods"></div>
+      <div class="tabbar"><span class="on">🏠<i>Home</i></span><span>🌤️<i>Weather</i></span><span class="fab">🌾<i>Farm</i></span><span>🌿<i>Crops</i></span><span>👤<i>Profile</i></span></div><div class="tap"></div></section>
+
+    <!-- 4 weather -->
+    <section class="scene" data-s="weather"><div class="hdr"><small>📍 Ahmedabad</small><h3>Weather</h3></div><div class="body">
+      <div class="alert d pop">🥵 Heat Wave Warning! Severe heat stress expected for crops.</div>
+      <div class="alert w pop">💨 Strong Winds! Secure young plants.</div>
+      <div class="days">
+        <div class="day pop"><div>Today</div><div class="e">☀️</div>41°<br><span style="color:#71717A">26°</span></div>
+        <div class="day pop"><div>Tue</div><div class="e">⛅</div>39°<br><span style="color:#71717A">25°</span></div>
+        <div class="day pop"><div>Wed</div><div class="e">🌦️</div>34°<br><span style="color:#71717A">24°</span></div>
+        <div class="day pop"><div>Thu</div><div class="e">🌧️</div>31°<br><span style="color:#71717A">23°</span></div></div>
+      <div class="src pop">Forecast: Open-Meteo · History: NASA POWER</div></div>
+      <div class="tabbar"><span>🏠<i>Home</i></span><span class="on">🌤️<i>Weather</i></span><span class="fab">🌾<i>Farm</i></span><span>🌿<i>Crops</i></span><span>👤<i>Profile</i></span></div></section>
+
+    <!-- 5 crops -->
+    <section class="scene" data-s="crops"><div class="hdr"><small>📍 Ahmedabad</small><h3>Crop Advisor</h3></div><div class="body">
+      <div class="crop pop"><span class="ic">🌿</span><div><b>Cotton</b><small>Matches local climate</small></div><span class="badge">✓ Recommended</span></div>
+      <div class="crop pop"><span class="ic">🥜</span><div><b>Groundnut</b><small>Matches local climate</small></div><span class="badge">✓ Recommended</span></div>
+      <div style="font-weight:800;font-size:14px;margin:14px 0 2px" class="pop">📅 Sowing calendar · Cotton</div>
+      <div class="months pop"></div>
+      <div class="src pop">Best months from NASA POWER climate data</div></div></section>
+
+    <!-- 6 disease -->
+    <section class="scene" data-s="disease"><div class="hdr"><small>Camera or gallery</small><h3>Disease Scanner</h3></div><div class="body">
+      <div class="cam" data-cam>🍃<span class="corner a"></span><span class="corner b"></span><span class="corner c"></span><span class="corner d"></span><div class="scan"></div></div>
+      <div class="btn" data-btn style="background:#8B5CF6">📷 Scan leaf</div></div>
+      <div class="body pop" data-res style="position:absolute;inset:0;background:#F7F8FC;padding-top:50px"><div class="res"><span class="sev">High severity</span>
+        <h4 style="font-size:17px;margin:8px 0 2px">Cotton Leaf Curl Virus</h4><div style="font-size:12px;color:#71717A;font-weight:700">Cotton</div>
+        <div style="font-size:12px;font-weight:800;color:#4F46E5;margin-top:10px">TREATMENT</div>
+        <ul><li>Remove and burn infected plants.</li><li>Spray to control whitefly vector.</li><li>Use yellow sticky traps.</li></ul>
+        <div style="font-size:12px;font-weight:800;color:#4F46E5;margin-top:10px">COMMON MEDICINES</div><span class="med">Confidor</span><span class="med">Tatamida</span><span class="med">Actara</span></div></div>
+      <div class="tap"></div></section>
+
+    <!-- 7 mandi -->
+    <section class="scene" data-s="mandi"><div class="hdr"><small>₹ per quintal</small><h3>Mandi Bhav</h3></div><div class="body">
+      <div class="chips"><span class="a">Rajkot APMC</span><span>Ahmedabad</span><span>Junagadh</span></div>
+      <div class="row pop"><span style="font-size:24px">🌿</span><div class="n">cotton<small>7-day trend ▲</small></div><div class="p">₹7,350<div class="up">▲ ₹120</div></div></div>
+      <div class="row pop"><span style="font-size:24px">🥜</span><div class="n">groundnut<small>7-day trend ▲</small></div><div class="p">₹6,100<div class="up">▲ ₹50</div></div></div>
+      <div class="row pop"><span style="font-size:24px">🌱</span><div class="n">cumin<small>7-day trend ▲</small></div><div class="p">₹28,500<div class="up">▲ ₹700</div></div></div>
+      <div class="row pop"><span style="font-size:24px">🌾</span><div class="n">wheat<small>7-day trend ▲</small></div><div class="p">₹2,380<div class="up">▲ ₹20</div></div></div>
+      <div class="src pop">Compare markets before you sell</div></div></section>
+
+    <!-- 8 map -->
+    <section class="scene" data-s="map"><div class="hdr"><small>Draw or walk the boundary</small><h3>Farm Map</h3></div><div class="body">
+      <div class="seg"><span class="a">✏️ Manual draw</span><span>🚶 GPS walk</span></div>
+      <div class="map"><svg viewBox="0 0 280 330"><polygon class="poly" points="50,90 150,50 235,110 215,225 110,260 45,190"/>
+        <circle class="pt" cx="50" cy="90" r="8"/><circle class="pt" cx="150" cy="50" r="8"/><circle class="pt" cx="235" cy="110" r="8"/><circle class="pt" cx="215" cy="225" r="8"/><circle class="pt" cx="110" cy="260" r="8"/><circle class="pt" cx="45" cy="190" r="8"/></svg></div>
+      <div class="area pop"><div><b>2.4</b><small>ACRES</small></div><div><b>0.97</b><small>HECTARES</small></div><div><b>3.9</b><small>BIGHA</small></div></div>
+      <div class="btn pop" style="margin-top:10px">Save farm</div></div></section>
+
+    <!-- 9 tools -->
+    <section class="scene" data-s="tools"><div class="hdr"><small>Farm calculators</small><h3>Smart Tools</h3></div><div class="body">
+      <div class="tabs"><span class="a">💳 EMI</span><span>🌿 Fert.</span><span>🌱 Seed</span><span>📐 Land</span></div>
+      <div class="fld"><small>Loan amount</small><div class="input" data-type="1,00,000"></div></div>
+      <div class="fld"><small>Annual interest rate</small><div class="input" data-type="7%"></div></div>
+      <div class="fld"><small>Loan duration</small><div class="input" data-type="36 months"></div></div>
+      <div class="btn" data-btn style="margin-top:4px">Calculate</div>
+      <div class="resbox pop" data-res><div class="rr"><span>Monthly EMI</span><b class="big">₹ 3,087.71</b></div><div class="rr"><span>Total payment</span><b>₹ 1,11,158</b></div><div class="rr"><span>Total interest</span><b>₹ 11,158</b></div></div></div><div class="tap"></div></section>
+
+    <!-- 10 schemes + help -->
+    <section class="scene" data-s="schemes"><div class="hdr"><small>Official portals</small><h3>Govt. Schemes</h3></div><div class="body">
+      <div class="sch pop" style="--c:#D97706"><b>💰 PM-KISAN</b><p>Direct income support to farmers</p><div class="ben">₹6,000 per year</div></div>
+      <div class="sch pop" style="--c:#2563EB"><b>🛡️ PM Fasal Bima Yojana</b><p>Crop insurance against natural calamities</p><div class="ben">Full sum insured on crop loss</div></div>
+      <div class="call pop"><span style="font-size:26px">📞</span><div><b>Kisan Call Centre</b><small>Free farming helpline</small></div><span class="b">Call</span></div></div></section>
+  </div></div>
+
+  <div class="card" id="outro">
+    <img src="../../assets/logo-512.png" alt="" />
+    <h1>Free on Google Play</h1>
+    <h2>English · हिन्दी · ગુજરાતી · Filipino</h2>
+    <div class="pill">Get HANARAD Farmer-Companion</div>
+  </div>
+</div>
+
+<script>
+const MODS=[['🌱','My Crops','#4F46E5','#EEF2FF'],['🔬','Disease Scan','#8B5CF6','#F5F3FF'],['💰','Market Price','#F59E0B','#FFFBEB'],['💧','Irrigation','#06B6D4','#ECFEFF']];
+document.getElementById('homeMods').innerHTML=MODS.map((m,i)=>`<div class="mod${i===1?' hl-t':''}" style="background:${m[3]}"><i style="background:${m[2]}25">${m[0]}</i>${m[1]}</div>`).join('');
+const mo=document.querySelector('.months');
+mo.innerHTML='JFMAMJJASOND'.split('').map((c,i)=>`<span data-m="${i}">${c}</span>`).join('');
+
+// chapters: [id, label, title, sub, points, seconds]
+const CH=[
+ ['lang','1 · Start','Pick your language','The first screen asks for your language. Switch any time from the side menu — no restart.',['English, Hindi, Gujarati or Filipino','Whole app changes instantly'],5.5],
+ ['login','2 · Sign in','Sign in with a one-time code','Enter your email and the 6-digit code we send you. No password to remember.',['Email OTP login','Then add your name, village and crop'],6.5],
+ ['home','3 · Home','Everything on one screen','Today\'s weather for your location and a grid of every feature, with search.',['Live temperature, humidity, wind, rain','10 feature modules one tap away'],5.5],
+ ['weather','4 · Weather','Know what is coming','7-day forecast, history and soil data. Alerts warn you about heat, frost, heavy rain and strong wind.',['Forecast from Open-Meteo','History from NASA POWER','Smart weather alerts'],6],
+ ['crops','5 · Crops','Crops that suit your climate','The Crop Advisor matches crops to your local temperature, rainfall and humidity. The Sowing Calendar shows the best months.',['Recommendations by location','Task schedule from sowing to harvest'],6],
+ ['disease','6 · Disease Scanner','Scan a leaf, get a diagnosis','Take a photo or pick one from the gallery. See the likely disease, treatment steps, common medicines and prevention.',['Camera or gallery','Severity, treatment, medicines'],7],
+ ['mandi','7 · Mandi Bhav','Check prices before you sell','APMC prices per quintal with a 7-day trend, by market, so you can compare.',['Switch between markets','Up / down vs previous price'],5.5],
+ ['map','8 · Farm Map','Measure your farm','Draw the boundary on the map or walk it with GPS. Area appears in acres, hectares, bigha and more — then save the farm.',['Manual draw or GPS walk','Saved to your account'],6.5],
+ ['tools','9 · Smart Tools','Calculators for the farm','EMI, fertilizer quantity, seed quantity and a land-unit converter.',['Loan EMI in one tap','Fertilizer, seed and land tools'],6.5],
+ ['schemes','10 · Schemes & help','Schemes and expert help','Browse government schemes with eligibility and official links, and call free government helplines straight from the app.',['PM-KISAN, Fasal Bima, KCC and more','Kisan Call Centre, IMD, NABARD'],6]
+];
+const INTRO=2.8, OUTRO=3.6;
+const total=INTRO+CH.reduce((a,c)=>a+c[5],0)+OUTRO;
+let t0=0; const starts=[]; let acc=INTRO; CH.forEach(c=>{starts.push(acc);acc+=c[5];});
+window.__chapters=CH.map((c,i)=>({id:c[0],label:c[1],title:c[2],start:+starts[i].toFixed(1)}));
+window.__total=total;
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const prog=$('#progress'); prog.innerHTML=CH.map(()=>'<i><b></b></i>').join('');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function tap(scene,x,y){const t=scene.querySelector('.tap');if(!t)return;t.style.left=x+'px';t.style.top=y+'px';t.classList.remove('go');void t.offsetWidth;t.classList.add('go');}
+function press(el){el.classList.add('press');setTimeout(()=>el.classList.remove('press'),260);}
+async function type(el,text,speed=70){el.classList.add('f');el.textContent='';for(const ch of text){el.textContent+=ch;await sleep(speed);}}
+const pops=(root,gap=260,start=0)=>$$(root+' .pop').forEach((e,i)=>setTimeout(()=>e.classList.add('in'),start+i*gap));
+function center(el,scene){const r=el.getBoundingClientRect(),s=$('#screen').getBoundingClientRect();return[r.left-s.left+r.width/2-23,r.top-s.top+r.height/2-23];}
+
+const SCRIPTS={
+ async lang(sc){await sleep(900);const en=sc.querySelector('[data-k=en]');tap(sc,...center(en));await sleep(350);en.classList.add('sel');await sleep(1200);
+   const b=sc.querySelector('[data-btn]');tap(sc,...center(b));press(b);},
+ async login(sc){const inp=sc.querySelector('[data-type]');await sleep(500);await type(inp,inp.dataset.type,60);
+   const b=sc.querySelector('[data-btn]');await sleep(300);tap(sc,...center(b));press(b);await sleep(500);sc.querySelector('[data-otpwrap]').classList.add('in');
+   const boxes=sc.querySelectorAll('.otp span');for(let i=0;i<6;i++){boxes[i].classList.add('f');boxes[i].textContent=['4','8','2','9','1','6'][i];await sleep(260);}
+   await sleep(500);sc.querySelector('[data-done]').classList.add('in');sc.querySelector('.ok').classList.add('in');},
+ async home(sc){pops('[data-s=home]',250);await sleep(2600);const m=sc.querySelector('.hl-t');m.classList.add('hl');tap(sc,...center(m));await sleep(400);press(m);},
+ async weather(sc){pops('[data-s=weather]',320);},
+ async crops(sc){pops('[data-s=crops]',380);await sleep(2300);[4,5,6,7,8].forEach((m,i)=>setTimeout(()=>sc.querySelector(`[data-m="${m}"]`).classList.add('g'),i*260));},
+ async disease(sc){await sleep(700);const b=sc.querySelector('[data-btn]');tap(sc,...center(b));press(b);await sleep(400);sc.querySelector('.scan').classList.add('go');await sleep(2400);sc.querySelector('[data-res]').classList.add('in');},
+ async mandi(sc){pops('[data-s=mandi]',320);},
+ async map(sc){await sleep(600);sc.querySelectorAll('.pt').forEach((p,i)=>setTimeout(()=>p.classList.add('go'),i*420));await sleep(300);sc.querySelector('.poly').classList.add('go');await sleep(3200);pops('[data-s=map]',350);},
+ async tools(sc){const ins=sc.querySelectorAll('[data-type]');await sleep(400);for(const i of ins){await type(i,i.dataset.type,70);await sleep(150);}
+   const b=sc.querySelector('[data-btn]');tap(sc,...center(b));press(b);await sleep(300);sc.querySelector('[data-res]').classList.add('in');},
+ async schemes(sc){pops('[data-s=schemes]',450);}
+};
+
+function setCaption(c,idx){
+  const cap=$('#caption');cap.classList.add('out');
+  setTimeout(()=>{$('#chapter').textContent=c[1];$('#title').textContent=c[2];$('#sub').textContent=c[3];
+    $('#points').innerHTML=c[4].map(p=>`<li>${p}</li>`).join('');cap.classList.remove('out');
+    $$('#points li').forEach((li,i)=>setTimeout(()=>li.classList.add('in'),700+i*450));},350);
+}
+async function run(){
+  $('#intro').classList.add('on'); await sleep(INTRO*1000); $('#intro').classList.remove('on');
+  for(let i=0;i<CH.length;i++){
+    const c=CH[i],sc=$(`[data-s=${c[0]}]`);
+    $$('.scene.on').forEach(s=>s.classList.remove('on'));
+    sc.classList.add('on');setCaption(c,i);
+    const bar=prog.children[i].firstChild;bar.style.transition=`transform ${c[5]}s linear`;requestAnimationFrame(()=>bar.style.transform='scaleX(1)');
+    SCRIPTS[c[0]](sc);
+    await sleep(c[5]*1000);
+  }
+  $('#outro').classList.add('on'); await sleep(OUTRO*1000); window.__done=true;
+}
+window.__ready=true;
+if(!location.search.includes('manual'))document.fonts.ready.then(run);
+</script>
+</body>
+</html>
