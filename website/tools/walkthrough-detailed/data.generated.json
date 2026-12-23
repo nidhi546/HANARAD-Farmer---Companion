@@ -3,8 +3,8 @@
   "id": "intro",
   "say": "Welcome to HANARAD Farmer Companion, a smart farming assistant in your pocket. In this video, we will walk through every feature of the app, one by one, so you know exactly how it helps your farm.",
   "cap": "Welcome to HANARAD Farmer-Companion, a smart farming assistant in your pocket. In this video we walk through every feature of the app, one by one, so you know exactly how it helps your farm.",
-  "speech": 12.67,
-  "dur": 14.57
+  "speech": 12.43,
+  "dur": 12.98
  },
  {
   "id": "lang",
@@ -18,8 +18,8 @@
   ],
   "say": "Let's begin. The first screen asks you to choose your language. You can pick English, Hindi, Gujarati, or Filipino. Once you tap Continue, every screen in the app, and even the voice guide, speaks your language. You can change it again at any time from Settings.",
   "cap": "Let's begin. The first screen asks you to choose your language: English, Hindi, Gujarati or Filipino. Once you tap Continue, every screen in the app, and even the voice guide, follows your language. You can change it again at any time from Settings.",
-  "speech": 18.1,
-  "dur": 20
+  "speech": 17.49,
+  "dur": 18.04
  },
  {
   "id": "login",
@@ -33,8 +33,8 @@
   ],
   "say": "Next, sign in. Type your email address and tap Send O T P. We send a six digit code to your inbox. Enter it, and you are verified. There is no password to remember, and your farms and crops stay safely linked to your account.",
   "cap": "Next, sign in. Type your email address and tap Send OTP. We send a six-digit code to your inbox. Enter it and you are verified. There is no password to remember, and your farms and crops stay safely linked to your account.",
-  "speech": 15.69,
-  "dur": 17.59
+  "speech": 15.17,
+  "dur": 15.72
  },
  {
   "id": "profile",
@@ -48,8 +48,8 @@
   ],
   "say": "After signing in, set up your profile. Add your name, mobile number, village, and address. Then choose the crops you grow. The app uses these details to personalise the weather, crop advice, and market prices you see.",
   "cap": "After signing in, set up your profile. Add your name, mobile number, village and address. Then choose the crops you grow. The app uses these details to personalise the weather, crop advice and market prices you see.",
-  "speech": 15.62,
-  "dur": 17.52
+  "speech": 15.4,
+  "dur": 15.95
  },
  {
   "id": "home",
@@ -63,8 +63,8 @@
   ],
   "say": "This is the Home screen, your daily dashboard. At the top you see today's temperature, humidity, rainfall, and wind for your location. Below it is a grid of every feature, with a search box to find one quickly. The tabs at the bottom take you to Weather, your Farm, your Crops, and your Profile.",
   "cap": "This is the Home screen, your daily dashboard. At the top you see today's temperature, humidity, rainfall and wind for your location. Below it is a grid of every feature, with a search box to find one quickly. The tabs at the bottom take you to Weather, your Farm, your Crops and your Profile.",
-  "speech": 20.43,
-  "dur": 22.33
+  "speech": 19.29,
+  "dur": 19.84
  },
  {
   "id": "weather",
@@ -78,8 +78,8 @@
   ],
   "say": "The Weather tab shows a seven day forecast for your exact location, with the daily high and low temperature and a clear weather icon for each day. Warnings, such as a heat wave or strong winds, appear at the top so you can protect your crops in time.",
   "cap": "The Weather tab shows a 7-day forecast for your exact location, with the daily high and low temperature and a clear weather icon for each day. Warnings, such as a heat wave or strong winds, appear at the top so you can protect your crops in time.",
-  "speech": 15.69,
-  "dur": 17.59
+  "speech": 15.37,
+  "dur": 15.92
  },
  {
   "id": "alerts",
@@ -93,8 +93,8 @@
   ],
   "say": "The Alerts screen watches the weather for you. It counts how many alerts are danger level and how many are warnings. It flags extreme heat, frost, heavy rain, and strong wind, and keeps disaster alerts in their own section. When everything is fine, it simply tells you all clear.",
   "cap": "The Alerts screen watches the weather for you. It counts how many alerts are danger level and how many are warnings. It flags extreme heat, frost, heavy rain and strong wind, and keeps disaster alerts in their own section. When everything is fine, it simply tells you all clear.",
-  "speech": 18.35,
-  "dur": 20.25
+  "speech": 17.36,
+  "dur": 17.91
  },
  {
   "id": "nasa",
@@ -108,8 +108,8 @@
   ],
   "say": "The N A S A Weather Hub and History screens let you look back in time. See daily temperature, rainfall, humidity, and wind speed as simple charts, plus thirty year monthly averages from N A S A power satellites. It helps you understand your local climate before you plan a season.",
   "cap": "The NASA Weather Hub and History screens let you look back in time. See daily temperature, rainfall, humidity and wind speed as simple charts, plus 30-year monthly averages from NASA POWER satellites. It helps you understand your local climate before you plan a season.",
-  "speech": 18.99,
-  "dur": 20.89
+  "speech": 18.29,
+  "dur": 18.84
  },
  {
   "id": "soil",
@@ -123,8 +123,8 @@
   ],
   "say": "Soil Data gives you a quick health check for your field. You see an overall soil health score, key metrics like moisture, temperature, and pH, and the status of the three main nutrients, nitrogen, phosphorus, and potassium. If a nutrient is low, the app tells you to add fertilizer before sowing.",
   "cap": "Soil Data gives you a quick health check for your field. You see an overall soil health score, key metrics like moisture, temperature and pH, and the status of the three main nutrients: nitrogen, phosphorus and potassium. If a nutrient is low, the app tells you to add fertilizer before sowing.",
-  "speech": 20.3,
-  "dur": 22.2
+  "speech": 19.93,
+  "dur": 20.48
  },
  {
   "id": "crops",
@@ -138,8 +138,8 @@
   ],
   "say": "The Crop Advisor suggests crops that match your local temperature, rainfall, and humidity, so you grow what will really thrive. Add the crops you plant to My Crops, and the app keeps them all in one place for you.",
   "cap": "The Crop Advisor suggests crops that match your local temperature, rainfall and humidity, so you grow what will really thrive. Add the crops you plant to My Crops, and the app keeps them all in one place for you.",
-  "speech": 13.99,
-  "dur": 15.89
+  "speech": 13.33,
+  "dur": 13.88
  },
  {
   "id": "sowing",
@@ -153,8 +153,8 @@
   ],
   "say": "The Sowing Calendar shows the best months to sow each crop, highlighted in green. Below it is a step by step schedule of tasks, from sowing and irrigation to fertilizing and harvest, so you never miss an important date.",
   "cap": "The Sowing Calendar shows the best months to sow each crop, highlighted in green. Below it is a step-by-step schedule of tasks, from sowing and irrigation to fertilising and harvest, so you never miss an important date.",
-  "speech": 14.19,
-  "dur": 16.09
+  "speech": 13.64,
+  "dur": 14.19
  },
  {
   "id": "irrigation",
@@ -168,8 +168,8 @@
   ],
   "say": "The Irrigation Advisor tells you how much water your crop needs today. Select your crop, and the app shows today's evapotranspiration, which is the water lost from soil and plants. It subtracts the rainfall and shows your net deficit, so you only irrigate when it is really needed.",
   "cap": "The Irrigation Advisor tells you how much water your crop needs today. Select your crop and the app shows today's evapotranspiration, the water lost from soil and plants. It subtracts the rainfall and shows your net deficit, so you only irrigate when it is really needed.",
-  "speech": 18.19,
-  "dur": 20.09
+  "speech": 17.4,
+  "dur": 17.95
  },
  {
   "id": "disease",
@@ -183,8 +183,8 @@
   ],
   "say": "Worried about a sick plant? Open the Disease Scanner, then take a photo of the leaf, or pick one from your gallery. The app shows the likely disease, how severe it is, the treatment steps to follow, the common medicines used, and how to prevent it next time.",
   "cap": "Worried about a sick plant? Open the Disease Scanner, then take a photo of the leaf, or pick one from your gallery. The app shows the likely disease, how severe it is, the treatment steps to follow, the common medicines used, and how to prevent it next time.",
-  "speech": 16.97,
-  "dur": 18.87
+  "speech": 16.63,
+  "dur": 17.18
  },
  {
   "id": "mandi",
@@ -198,8 +198,8 @@
   ],
   "say": "Before you sell, check Mandi Bhav. Choose a market, and see the price per quintal for each crop, with an arrow showing whether it went up or down. A seven day trend helps you decide the right day to sell, and you can compare nearby markets.",
   "cap": "Before you sell, check Mandi Bhav. Choose a market and see the price per quintal for each crop, with an arrow showing whether it went up or down. A 7-day trend helps you decide the right day to sell, and you can compare nearby markets.",
-  "speech": 14.89,
-  "dur": 16.79
+  "speech": 14.81,
+  "dur": 15.36
  },
  {
   "id": "map",
@@ -213,8 +213,8 @@
   ],
   "say": "The Farm Map measures your land. In manual draw mode, tap the corners of your field on the map. Or choose G P S walk, and simply walk along the border. The app instantly calculates the area in acres, hectares, and bigha. Tap Save farm to keep it.",
   "cap": "The Farm Map measures your land. In manual draw mode, tap the corners of your field on the map. Or choose GPS walk and simply walk along the border. The app instantly calculates the area in acres, hectares and bigha. Tap Save farm to keep it.",
-  "speech": 16.91,
-  "dur": 18.81
+  "speech": 16.86,
+  "dur": 17.41
  },
  {
   "id": "farms",
@@ -228,8 +228,8 @@
   ],
   "say": "Every farm you save appears in the Farm tab. You can see the total number of farms and the total acres at a glance, open any farm to view its details, delete one you no longer need, or add a new farm by drawing it or walking its border.",
   "cap": "Every farm you save appears in the Farm tab. You can see the total number of farms and the total acres at a glance, open any farm to view its details, delete one you no longer need, or add a new farm by drawing it or walking its border.",
-  "speech": 15.16,
-  "dur": 17.06
+  "speech": 14.75,
+  "dur": 15.3
  },
  {
   "id": "tools",
@@ -243,8 +243,8 @@
   ],
   "say": "Smart Tools gives you four calculators. The E M I calculator works out your monthly loan payment, total payment, and total interest. The fertilizer and seed tools tell you how much to buy for your area, and the land converter changes between acres, hectares, bigha and more.",
   "cap": "Smart Tools gives you four calculators. The EMI calculator works out your monthly loan payment, total payment and total interest. The fertilizer and seed tools tell you how much to buy for your area, and the land converter changes between acres, hectares, bigha and more.",
-  "speech": 18.41,
-  "dur": 20.31
+  "speech": 17.94,
+  "dur": 18.49
  },
  {
   "id": "stores",
@@ -258,8 +258,8 @@
   ],
   "say": "Need seeds or fertilizer? Nearby Stores finds shops around you. Choose a search radius of five, ten, twenty, or fifty kilometres. Each store shows its type, address, and distance, with buttons to call the shop or get directions.",
   "cap": "Need seeds or fertilizer? Nearby Stores finds shops around you. Choose a search radius of 5, 10, 20 or 50 kilometres. Each store shows its type, address and distance, with buttons to call the shop or get directions.",
-  "speech": 15.9,
-  "dur": 17.8
+  "speech": 16.27,
+  "dur": 16.82
  },
  {
   "id": "schemes",
@@ -273,8 +273,8 @@
   ],
   "say": "Government Schemes lists programs such as P M Kisan income support and the Fasal Bima crop insurance. Each one explains the benefit in simple words, and gives a link to the official portal, so you can apply with confidence.",
   "cap": "Government Schemes lists programs such as PM-KISAN income support and the Fasal Bima crop insurance. Each one explains the benefit in simple words and gives a link to the official portal, so you can apply with confidence.",
-  "speech": 14.38,
-  "dur": 16.28
+  "speech": 14.13,
+  "dur": 14.68
  },
  {
   "id": "expert",
@@ -288,8 +288,8 @@
   ],
   "say": "When you need advice, open Expert Help. Call an expert or message on WhatsApp. Reach the free government Kisan helplines straight from the app, or join community groups, including your local Krishi Vigyan Kendra, to learn from other farmers.",
   "cap": "When you need advice, open Expert Help. Call an expert or message on WhatsApp. Reach the free government Kisan helplines straight from the app, or join community groups, including your local Krishi Vigyan Kendra, to learn from other farmers.",
-  "speech": 15.96,
-  "dur": 17.86
+  "speech": 15.52,
+  "dur": 16.07
  },
  {
   "id": "voice",
@@ -303,8 +303,8 @@
   ],
   "say": "Prefer listening to reading? The Voice Guide explains the app out loud. Tap any topic, such as checking weather, disease detection, mandi prices, irrigation, or mapping your farm, and the app speaks it to you. There is also a voice readout for weather and alerts.",
   "cap": "Prefer listening to reading? The Voice Guide explains the app out loud. Tap any topic, such as checking weather, disease detection, mandi prices, irrigation or mapping your farm, and the app speaks it to you. There is also a voice readout for weather and alerts.",
-  "speech": 17.58,
-  "dur": 19.48
+  "speech": 17.24,
+  "dur": 17.79
  },
  {
   "id": "settings",
@@ -318,14 +318,14 @@
   ],
   "say": "Finally, Settings lets you make the app your own. Update your profile and farm location, switch on dark mode, change the language, and choose which notifications you want, like weather alerts and daily market price updates. Help and support, with F A Qs and contact options, is always here.",
   "cap": "Finally, Settings lets you make the app your own. Update your profile and farm location, switch on dark mode, change the language and choose which notifications you want, like weather alerts and daily market price updates. Help and Support, with FAQs and contact options, is always here.",
-  "speech": 19.82,
-  "dur": 21.72
+  "speech": 19.63,
+  "dur": 20.18
  },
  {
   "id": "outro",
   "say": "That is HANARAD Farmer Companion. Weather, crops, disease, prices, and expert help, all in one free app. Download it today from Google Play.",
   "cap": "That is HANARAD Farmer-Companion. Weather, crops, disease, prices and expert help, all in one free app. Download it today from Google Play.",
-  "speech": 10.45,
-  "dur": 12.35
+  "speech": 10.43,
+  "dur": 10.98
  }
 ]

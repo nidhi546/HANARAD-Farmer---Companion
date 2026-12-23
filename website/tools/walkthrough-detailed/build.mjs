@@ -26,12 +26,12 @@ const ffmpeg = require('ffmpeg-static');
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SITE = path.resolve(HERE, '../..');
 const OUT = path.join(SITE, 'assets');
-const NAME = 'hanarad-detailed-walkthrough';
+const NAME = process.env.NAME || 'hanarad-detailed-walkthrough';
 const VOICE = process.env.VOICE || 'Rishi';
 const RATE = process.env.RATE || '165';
 const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'hanarad-detail-'));
-const LEAD = 0.5, TAIL = 1.4; // silence before / after each chapter's speech
+const LEAD = +(process.env.LEAD || 0.5), TAIL = +(process.env.TAIL || 1.4); // silence before / after each chapter's speech
 
 const data = JSON.parse(fs.readFileSync(path.join(HERE, 'data.json'), 'utf8'));
 const run = (c, a) => spawnSync(c, a, { encoding: 'utf8' });
@@ -42,7 +42,7 @@ console.log(`Voice "${VOICE}" @ ${RATE} wpm …`);
 data.forEach((c, i) => {
   const aiff = path.join(TMP, `c${i}.aiff`); c.wav = path.join(TMP, `c${i}.wav`);
   execFileSync('say', ['-v', VOICE, '-r', RATE, '-o', aiff, c.say]);
-  execFileSync(ffmpeg, ['-y', '-i', aiff, '-ar', '44100', '-ac', '1', c.wav], { stdio: 'ignore' });
+  execFileSync(ffmpeg, ['-y', '-i', aiff, ...(process.env.TRIM ? ['-af', 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,loudnorm=I=-16:TP=-1.5'] : []), '-ar', '44100', '-ac', '1', c.wav], { stdio: 'ignore' });
   c.speech = dur(c.wav);
   c.dur = +(LEAD + c.speech + TAIL).toFixed(2);
 });
